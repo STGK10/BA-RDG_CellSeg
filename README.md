@@ -202,7 +202,7 @@ print(f"F1 Score:  {f1:.3f}")
 
 ## References
 
-* [Boundary-Aware Directional Region Growing for Cell Segmentation in Non-Overlapping Microscopy Images](#) (Paper 1, in preparation)
+* Siemo, K. Boundary-Aware Directional Region Growing for Cell Segmentation in Non-Overlapping Microscopy Images. (Paper in preparation)
 * Chan, T., & Vese, L. (2001). Active contours without edges. *IEEE Transactions on Image Processing*
 * Perona, P., & Malik, J. (1990). Scale-space and edge detection using anisotropic diffusion. *IEEE Transactions on Pattern Analysis and Machine Intelligence*
 
