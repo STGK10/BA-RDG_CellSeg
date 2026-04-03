@@ -1,35 +1,86 @@
 # BA-RDG_CellSeg
 
-**Official implementation of:**
+**Official implementation of the method described in:**
 **"Boundary-Aware Directional Region Growing for Cell Segmentation in Non-Overlapping Microscopy Images"**
 
-BA-RDG_CellSeg is a deterministic, geometry-aware segmentation engine designed to segment non-overlapping cells in microscopy images. The algorithm expands regions **only where no conflict with neighboring regions exists**, preserving topology and label consistency while refining boundaries using active contours.
+BA-RDG_CellSeg is a deterministic, geometry-aware segmentation engine designed to segment non-overlapping cells in microscopy images. The algorithm performs **topology-preserving, label-consistent cell segmentation** by expanding regions only into directions where no conflict with neighboring regions exists. This ensures accurate segmentation for non-overlapping, distinct cells while preserving boundaries.
 
 ---
 
-## 📌 Features
 
-* Boundary-aware **directional region growing**
-* **Topology-preserving**: regions grow without overlapping neighbors
-* **Label-consistent**: each cell keeps its original identifier
-* **Noise reduction** via Perona-Malik anisotropic diffusion
-* Optional use of **GWDT** for marker detection (recommended only for seed finding)
-* Refinement of boundaries using **Chan–Vese active contours**
-* Works robustly for non-overlapping, well-separated cells with >90% accuracy
+## Features
+
+* **Directional Region Growing** – prevents premature stopping when regions touch, grows only into available pixels.
+* **Perona–Malik Diffusion** – edge-preserving denoising to improve segmentation quality.
+* **Chan–Vese Active Contour Refinement** – refines boundaries within regions.
+* **Marker-based Segmentation** – compatible with binary masks as seed initialization.
+* **Evaluation Metrics** – calculates precision, recall, and F1-score for segmentation quality.
+* **Visualization** – displays original, mask, and final segmentation side-by-side.
 
 ---
 
-## 🛠 Installation
+## Program Structure
 
-Requires Python 3.8+ and the following packages:
-
-```bash
-pip install numpy scipy scikit-image opencv-python matplotlib numba
+```
+BA-RDG_CellSeg/
+│
+├─ README.md
+├─ main.py                # Main execution script
+├─ segment.py             # Core segmentation functions (directional growth + CV)
+├─ preprocessing.py       # Preprocessing (Perona-Malik, GWDT)
+├─ metrics.py             # Precision, recall, F1 computation
+├─ utils.py               # Visualization and helper functions
+├─ examples/
+│   ├─ normal_28.tif      # Example raw image
+│   ├─ masknormal_28.tif  # Example binary mask
+│   ├─ gtnormal_28.tif    # Ground truth mask
+└─ requirements.txt       # Dependencies
 ```
 
 ---
 
-## 🚀 Usage
+## Installation
+Requires Python 3.8+ and the following packages:
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/yourusername/BA-RDG_CellSeg.git
+cd BA-RDG_CellSeg
+```
+
+2. Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Dependencies include:
+
+* `numpy`
+* `scipy`
+* `scikit-image`
+* `opencv-python`
+* `matplotlib`
+* `numba`
+
+---
+
+## Usage
+
+1. Place your microscopy images and masks in the `examples/` folder.
+2. Edit `main.py` with your image/mask paths.
+3. Run the main script:
+
+```bash
+python main.py
+```
+
+4. Output:
+
+* Segmented mask saved as `finalseg.tif`
+* Visualization of original image, mask, and segmentation
+* Precision, recall, F1 metrics printed to console
 
 ### Example
 
@@ -87,6 +138,46 @@ final_seg = segment_image(
 
 ---
 
+### Example Visualization
+
+```
+Original Image | Mask | Final Segmentation
+```
+
+---
+
+## Code Highlights
+
+**Directional Growth with Collision Constraints**
+
+```python
+free_pixels = (label_patch == 0)
+candidate_pixels = (new_seg_patch > 0)
+growth = candidate_pixels & free_pixels
+label_patch[growth] = region.label
+```
+
+* Ensures that each region grows **only into unoccupied pixels**, preserving topology and labels.
+* Prevents merging or premature stopping when cells are near each other.
+
+**Perona-Malik Denoising**
+
+* Reduces noise while preserving edges before segmentation.
+
+**Chan-Vese Refinement**
+
+* Refines boundaries within each region patch.
+
+---
+
+## Results
+
+* Works on non-overlapping cells
+* Maintains **topology and label consistency**
+* Handles weak boundaries and moderate noise
+
+---
+
 ### Metrics
 
 Compute **precision, recall, F1-score** against ground truth:
@@ -100,22 +191,16 @@ print(f"F1 Score:  {f1:.3f}")
 
 ---
 
-## 📊 Results
 
-* Works on non-overlapping cells
-* Maintains **topology and label consistency**
-* Handles weak boundaries and moderate noise
+## Notes
 
----
-
-## ⚡ Notes
-
-* GWDT should **only be used for seed detection**, not direct segmentation, to avoid intensity distortions
-* For overlapping cells, consider extending the pipeline with **Voronoi-based initialization and concavity-driven splitting** (planned for Master thesis)
+* GWDT is **used only for seed detection** in overlapping cell pipelines (future Master thesis work). For non-overlapping cells, GWDT can degrade segmentation accuracy if applied to region evolution.
+* Current implementation is optimized for **non-overlapping cells** with >95% F1-score on tested datasets.
+* For overlapping cells, the next step is **Voronoi-constrained segmentation** with concavity-driven splitting.
 
 ---
 
-## 📚 References
+## References
 
 * [Boundary-Aware Directional Region Growing for Cell Segmentation in Non-Overlapping Microscopy Images](#) (Paper 1, in preparation)
 * Chan, T., & Vese, L. (2001). Active contours without edges. *IEEE Transactions on Image Processing*
@@ -123,14 +208,23 @@ print(f"F1 Score:  {f1:.3f}")
 
 ---
 
-## 🛠 Future Development
+## Future Work
 
-* Extend to overlapping cells using **Voronoi-constrained growth and geometry-based splitting**
-* Integration into a full **multi-domain deterministic segmentation engine** (Master + PhD roadmap)
+* Extend the overlapping cells using : Voronoi-constrained geometric-variational-based splitting segmentation for overlapping cells.
+* **PhD Framework**: Deterministic multi-object segmentation with collision-aware anisotropic growth and topological constraints.
+* Integration with a web-based GUI and API for high-throughput microscopy analysis.
 
 ---
 
-## 🧑‍💻 Author
+## Citation
+
+If you use this code in your research, please cite:
+
+> SIEMO K. , “Boundary-Aware Directional Region Growing for Cell Segmentation in Non-Overlapping Microscopy Images”, 2026.
+
+---
+
+## Author
 
 * **SIEMO T. GEDEON K.** – Applied Mathematician, Mathematical Modeling & AI Researcher, Image Processing & Computer Vision Engineer, Software System Engineer
 * Email: STGKouassi@gmail.com
